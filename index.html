@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instituto Macro Perú — Sistema de Matrícula</title>
+  <link rel="icon" href="favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <img src="Recurso 6.png" alt="Logo Instituto Macro Perú" class="logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>Instituto Macro Perú</h1>
+        <p class="subtitle">Sistema Modular de Matrícula</p>
+      </div>
+    </div>
+    <div id="sesion-bar" class="sesion-bar hidden">
+      <span id="info-usuario"></span>
+      <button id="btn-logout" type="button" class="btn btn-outline">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+<button type="button" onclick="sb.auth.signOut().then(()=>location.reload())" style="margin:10px 0;padding:8px 14px;cursor:pointer;">
+  Cerrar sesión
+</button>
+    <!-- Auth -->
+    <section id="auth-section" class="card auth-card no-print">
+      <div class="tabs">
+        <button id="tab-login" class="tab active" type="button">Iniciar sesión</button>
+        <button id="tab-registro" class="tab" type="button">Registrarse</button>
+      </div>
+
+      <form id="form-auth" class="stack">
+        <label>Correo electrónico
+          <input id="auth-email" type="email" required placeholder="correo@ejemplo.com" />
+        </label>
+        <label>Contraseña (mín. 6 caracteres)
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" />
+        </label>
+        <button id="btn-auth" type="submit" class="btn btn-primary">Entrar</button>
+        <p id="auth-msg" class="msg"></p>
+      </form>
+    </section>
+
+    <!-- App protegida -->
+    <section id="app-section" class="stack hidden">
+      <div class="card no-print">
+        <h2>Registrar matrícula</h2>
+        <form id="form-matricula" class="grid-form" novalidate>
+          <div class="field">
+            <label for="dni">DNI (8 dígitos)</label>
+            <input id="dni" maxlength="8" inputmode="numeric" required />
+            <small class="error" data-err="dni"></small>
+          </div>
+          <div class="field">
+            <label for="nombres">Nombres</label>
+            <input id="nombres" required />
+            <small class="error" data-err="nombres"></small>
+          </div>
+          <div class="field">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" required />
+            <small class="error" data-err="apellidos"></small>
+          </div>
+          <div class="field">
+            <label for="sexo">Sexo</label>
+            <select id="sexo" required>
+              <option value="">Seleccione</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+            </select>
+            <small class="error" data-err="sexo"></small>
+          </div>
+          <div class="field">
+            <label for="edad">Edad (20 a 60)</label>
+            <input id="edad" type="number" min="20" max="60" required />
+            <small class="error" data-err="edad"></small>
+          </div>
+          <div class="field">
+            <label for="carrera">Carrera</label>
+            <select id="carrera" required>
+              <option value="">Seleccione</option>
+              <option>Cosmetología</option>
+              <option>Computación e Informática</option>
+              <option>Gastronomía</option>
+              <option>Enfermería</option>
+              <option>Contabilidad</option>
+              <option>Administración de Empresas</option>
+            </select>
+            <small class="error" data-err="carrera"></small>
+          </div>
+          <div class="field full">
+            <span>Horario</span>
+            <div class="radios">
+              <label><input type="radio" name="horario" value="Mañana" required /> Mañana</label>
+              <label><input type="radio" name="horario" value="Tarde" /> Tarde</label>
+              <label><input type="radio" name="horario" value="Noche" /> Noche</label>
+            </div>
+            <small class="error" data-err="horario"></small>
+          </div>
+
+          <div class="actions full">
+            <button type="submit" class="btn btn-primary">Guardar matrícula</button>
+            <button type="button" id="btn-limpiar" class="btn btn-outline">Limpiar formulario</button>
+          </div>
+        </form>
+        <p id="form-msg" class="msg"></p>
+      </div>
+
+      <div class="card no-print">
+        <div class="list-header">
+          <h2>Matriculados</h2>
+          <div class="filters">
+            <input id="buscar" type="search" placeholder="Buscar por DNI o apellido..." />
+            <select id="filtro-carrera">
+              <option value="">Todas las carreras</option>
+              <option>Cosmetología</option>
+              <option>Computación e Informática</option>
+              <option>Gastronomía</option>
+              <option>Enfermería</option>
+              <option>Contabilidad</option>
+              <option>Administración de Empresas</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>DNI</th>
+                <th>Alumno</th>
+                <th>Sexo</th>
+                <th>Edad</th>
+                <th>Carrera</th>
+                <th>Horario</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Constancia imprimible -->
+  <section id="constancia" class="constancia hidden">
+    <h2>CONSTANCIA DE MATRÍCULA</h2>
+    <p><strong>Instituto Macro Perú</strong></p>
+    <hr />
+    <div id="constancia-detalle"></div>
+    <div class="no-print actions" style="margin-top:16px">
+      <button type="button" id="btn-imprimir" class="btn btn-primary">Imprimir / Guardar PDF</button>
+      <button type="button" id="btn-cerrar-constancia" class="btn btn-outline">Cerrar</button>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
